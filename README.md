@@ -12,8 +12,23 @@
 Everything操作手册.html   # 手册本体（单文件 HTML）
 Dockerfile                 # 基于 nginx:alpine 构建静态站点镜像
 docker-compose.yml         # 一键编排（构建 + 端口映射 + 自启）
+.github/workflows/docker.yml  # 推送 main 后自动构建多架构镜像到 ghcr.io
 README.md                  # 本文件
 ```
+
+---
+
+## 自动出镜像（GitHub Actions → ghcr.io）
+
+仓库启用了 GitHub Actions：每次向 `main` 分支推送，都会自动用 `docker/build-push-action` 构建 **多架构镜像**（`linux/amd64` + `linux/arm64`，兼容 x86 与 ARM 的 NAS），并推送到 GitHub 容器 registry：
+
+```
+ghcr.io/sicnutaolei/everything-search-manual:latest
+```
+
+这是 **公开免费** 的（仓库为 public，Actions 不限分钟数），使用内置 `GITHUB_TOKEN` 推送，无需你额外配置 Docker Hub 账号或密钥。构建结果可在仓库 **Packages** 页查看。
+
+> 也兼容私有仓库：`permissions: packages: write` 已配置；若仓库为 private，请将 `docker` 包设为私有后照常使用。
 
 ---
 
@@ -46,6 +61,22 @@ docker build \
 docker run -d --name everything-manual -p 8080:80 \
   --restart unless-stopped everything-search-manual
 ```
+
+### 方式 C：直接拉取预构建镜像（推荐，免构建，兼容 ARM）
+
+如果你不想在 NAS 上 `git clone` 或 `docker build`，可直接拉取 GitHub Actions 自动构建好的镜像（已包含最新手册，多架构通用）：
+
+```bash
+docker run -d \
+  --name everything-manual \
+  -p 8080:80 \
+  --restart unless-stopped \
+  ghcr.io/sicnutaolei/everything-search-manual:latest
+```
+
+访问：`http://<NAS的IP>:8080`。仓库更新后，只需 `docker pull ghcr.io/sicnutaolei/everything-search-manual:latest` 再重启即可（配合下方 Watchtower 可全自动）。
+
+> 对应 `docker-compose.yml` 也可改为「纯拉取」模式：删掉 `build: .` 那一段，换成 `image: ghcr.io/sicnutaolei/everything-search-manual:latest`，即可跳过本机构建。
 
 ---
 
@@ -103,7 +134,57 @@ docker compose up -d --build
 
 ---
 
-## 六、常见问题
+## 六、自动更新（Watchtower）
+
+如果你希望**手册一更新、NAS 上的站点自动跟着更新**，可用 [Watchtower](https://containrrr.dev/watchtower/) 监听镜像变化并自动拉取重启。
+
+### 方案 1：单独监控本容器（最简单）
+
+在启动 `everything-manual` 后，再起一个 Watchtower 容器，只监控它：
+
+```bash
+docker run -d \
+  --name watchtower-everything \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  --restart unless-stopped \
+  containrrr/watchtower \
+  --cleanup --interval 86400 everything-manual
+```
+
+- `--interval 86400`：每 24 小时检查一次更新（单位秒）。
+- `--cleanup`：更新后自动删掉旧镜像，省空间。
+- 仅监控 `everything-manual` 这一个容器，不影响 NAS 上其他容器。
+
+### 方案 2：改用 docker-compose 一起编排（推荐）
+
+在 `docker-compose.yml` 末尾追加 watchtower 服务，一步到位：
+
+```yaml
+  watchtower:
+    image: containrrr/watchtower
+    container_name: watchtower
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: --cleanup --interval 86400
+    restart: unless-stopped
+```
+
+然后 `docker compose up -d` 即可，**所有**由该 compose 管理的容器都会按 `:latest` 标签自动更新。
+
+### 配合方式 C（预构建镜像）最省心
+
+把 `everything-manual` 跑成 `ghcr.io/...:latest`（方式 C），再挂上 Watchtower：
+
+1. 你改完手册推到 `main` → GitHub Actions 自动出新版镜像。
+2. 最多 24 小时后，Watchtower 在 NAS 上自动拉取并重启。
+3. 全程无需登录 NAS 手动操作，真正的「一劳永逸」。
+
+> 提示：Watchtower 默认只更新带 `:latest` 等「浮动标签」的容器。本文镜像推送的 `latest` 标签正好适用。
+> ARM NAS 同样支持：Watchtower 官方镜像含多架构；`everything-manual` 也已是多架构镜像。
+
+---
+
+## 七、常见问题
 
 | 现象 | 排查 |
 |------|------|

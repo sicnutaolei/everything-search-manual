@@ -1,7 +1,10 @@
 services:
   everything-manual:
-    build: .
-    image: everything-search-manual:latest
+    # 默认拉取 GitHub Actions 自动构建的多架构镜像（配合 Watchtower 可自动更新）
+    image: ghcr.io/sicnutaolei/everything-search-manual:latest
+    # 如需改为本机从源码构建（不依赖 ghcr.io），注释上面 image 并取消下方两行：
+    # build: .
+    # image: everything-search-manual:latest
     container_name: everything-manual
     ports:
       - "8080:80"          # 宿主端口:容器端口，按需修改左侧（如 80:80）
@@ -12,3 +15,13 @@ services:
     #     limits:
     #       cpus: "0.50"
     #       memory: 64M
+
+  # 可选：Watchtower 自动更新（仓库有新版镜像时自动拉取重启）
+  # 取消下方注释后，`docker compose up -d` 即可让 everything-manual 保持最新
+  # watchtower:
+  #   image: containrrr/watchtower
+  #   container_name: watchtower
+  #   volumes:
+  #     - /var/run/docker.sock:/var/run/docker.sock
+  #   command: --cleanup --interval 86400
+  #   restart: unless-stopped
