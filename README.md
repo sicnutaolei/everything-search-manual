@@ -25,7 +25,7 @@ README.md                  # 本文件
 
 ```bash
 # 1) 克隆仓库
-git clone https://github.com/<你的用户名>/everything-search-manual.git
+git clone https://github.com/sicnutaolei/everything-search-manual.git
 cd everything-search-manual
 
 # 2) 构建并后台启动
@@ -41,7 +41,7 @@ docker compose up -d --build
 ```bash
 docker build \
   -t everything-search-manual \
-  https://github.com/<你的用户名>/everything-search-manual.git
+  https://github.com/sicnutaolei/everything-search-manual.git
 
 docker run -d --name everything-manual -p 8080:80 \
   --restart unless-stopped everything-search-manual
@@ -72,7 +72,7 @@ docker run -d \
 
 1. 打开 **Container Manager** → **项目** → **新增**。
 2. 路径选择“从 Git 仓库”或先把仓库下载到共享文件夹后选“现有目录”。
-3. 若用 Git 方式：仓库 URL 填 `https://github.com/<你的用户名>/everything-search-manual.git`，Docker Compose 会自动读取 `docker-compose.yml`。
+3. 若用 Git 方式：仓库 URL 填 `https://github.com/sicnutaolei/everything-search-manual.git`，Docker Compose 会自动读取 `docker-compose.yml`。
 4. 点击 **下一步 / 部署**，等待镜像构建完成。
 5. 浏览器访问 `http://<NAS的IP>:8080`。
 6. 端口想改成 80？编辑 `docker-compose.yml` 里的 `8080:80` 为 `80:80` 后重新部署即可。
