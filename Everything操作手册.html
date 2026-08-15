@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Everything 文件搜索操作手册</title>
+<style>
+  :root{
+    --bg:#ffffff;
+    --panel:#f7f8fa;
+    --border:#e3e6ea;
+    --text:#1f2329;
+    --muted:#6b7280;
+    --accent:#2563eb;
+    --accent-soft:#eef3ff;
+    --code-bg:#f4f6f8;
+    --green:#0f9d58;
+    --amber:#d97706;
+    --red:#dc2626;
+    --shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    color:var(--text);
+    background:var(--bg);
+    line-height:1.7;
+    font-size:15px;
+  }
+  /* 布局 */
+  .layout{display:flex;min-height:100vh;}
+  nav{
+    width:260px;
+    flex-shrink:0;
+    background:var(--panel);
+    border-right:1px solid var(--border);
+    padding:24px 16px;
+    position:sticky;
+    top:0;
+    height:100vh;
+    overflow-y:auto;
+  }
+  nav h2{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:18px 8px 8px;}
+  nav a{
+    display:block;
+    color:var(--text);
+    text-decoration:none;
+    padding:6px 10px;
+    border-radius:8px;
+    font-size:14px;
+    margin-bottom:2px;
+  }
+  nav a:hover{background:var(--accent-soft);color:var(--accent);}
+  nav .brand{font-size:17px;font-weight:700;color:var(--accent);margin:0 8px 4px;}
+  nav .brand-sub{font-size:12px;color:var(--muted);margin:0 8px 12px;}
+  main{flex:1;padding:40px 56px;max-width:980px;}
+  /* 头部 */
+  header.hero{
+    background:linear-gradient(135deg,#2563eb,#4f8cff);
+    color:#fff;
+    padding:36px 40px;
+    border-radius:16px;
+    margin-bottom:36px;
+    box-shadow:var(--shadow);
+  }
+  header.hero h1{margin:0 0 8px;font-size:28px;}
+  header.hero p{margin:0;opacity:.92;font-size:15px;}
+  /* 章节 */
+  section{margin-bottom:46px;scroll-margin-top:20px;}
+  h3.sec{
+    font-size:22px;
+    border-left:5px solid var(--accent);
+    padding-left:12px;
+    margin:0 0 8px;
+  }
+  .sec-desc{color:var(--muted);margin:0 0 18px;}
+  /* 卡片 */
+  .card{
+    background:var(--bg);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:18px 20px;
+    margin-bottom:14px;
+    box-shadow:var(--shadow);
+  }
+  .card h4{margin:0 0 6px;font-size:16px;color:var(--accent);font-family:"SFMono-Regular",Consolas,monospace;}
+  .card .ex{margin:8px 0 0;color:var(--muted);font-size:13.5px;}
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:14px;}
+  th,td{border:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top;}
+  th{background:var(--panel);font-weight:600;}
+  tbody tr:nth-child(even){background:#fafbfc;}
+  code{background:var(--code-bg);padding:2px 6px;border-radius:5px;font-family:"SFMono-Regular",Consolas,monospace;font-size:13px;color:#b42318;}
+  .kbd{
+    display:inline-block;background:#fff;border:1px solid var(--border);
+    border-bottom-width:2px;border-radius:6px;padding:1px 8px;
+    font-family:monospace;font-size:13px;color:var(--text);
+  }
+  /* 提示框 */
+  .tip{border-left:4px solid var(--green);background:#f0fdf4;padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0;font-size:14px;}
+  .warn{border-left:4px solid var(--amber);background:#fffbeb;padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0;font-size:14px;}
+  .danger{border-left:4px solid var(--red);background:#fef2f2;padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0;font-size:14px;}
+  /* 筛选 */
+  .filter-wrap{margin:0 0 16px;}
+  #fnFilter{
+    width:100%;padding:11px 14px;border:1px solid var(--border);border-radius:10px;
+    font-size:14px;outline:none;font-family:inherit;
+  }
+  #fnFilter:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+  .pill{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:20px;padding:2px 10px;font-size:12px;margin-left:8px;}
+  footer{color:var(--muted);font-size:13px;border-top:1px solid var(--border);padding-top:18px;margin-top:20px;}
+  @media(max-width:880px){
+    nav{display:none;}
+    main{padding:24px 18px;}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav>
+    <div class="brand">Everything</div>
+    <div class="brand-sub">文件搜索操作手册</div>
+    <h2>目录</h2>
+    <a href="#intro">0. 快速上手</a>
+    <a href="#operator">1. 操作符</a>
+    <a href="#wild">2. 通配符</a>
+    <a href="#macro">3. 宏</a>
+    <a href="#modifier">4. 修饰符</a>
+    <a href="#function">5. 函数大全</a>
+    <a href="#fnsyntax">6. 函数语法</a>
+    <a href="#size">7. 大小语法</a>
+    <a href="#date">8. 日期语法</a>
+    <a href="#attr">9. 属性常数</a>
+    <a href="#examples">10. 实战示例</a>
+    <a href="#cheatsheet">11. 速查表</a>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <h1>Everything 文件搜索操作手册</h1>
+      <p>一份面向日常使用、结构清晰、带示例的查询语法参考。左侧可快速跳转，第 5 节支持关键词筛选。</p>
+    </header>
+
+    <section id="intro">
+      <h3 class="sec">0. 快速上手</h3>
+      <p class="sec-desc">Everything 是 Windows 上极速的文件/文件夹名搜索引擎。下面的关键词会在你输入时实时筛选结果，默认就是“名称包含某字”的搜索。</p>
+      <div class="card">
+        <h4>最简单的搜索</h4>
+        <p>直接在搜索框输入关键字即可。多个词默认以空格连接，表示“同时包含”（AND）。</p>
+        <p class="ex">例：<code>报告 2026</code> → 文件名同时包含“报告”和“2026”。</p>
+      </div>
+      <div class="tip">💡 想找精确的词组？用双引号包起来，例如 <code>"季度报告"</code>，就只匹配这四个连在一起的字符。</div>
+      <div class="warn">⚠️ 本手册语法以你提供的 Everything 语法清单为准；不同版本（含 Everything 1.5a）函数可能略有差异，请以你本地版本为准。</div>
+    </section>
+
+    <section id="operator">
+      <h3 class="sec">1. 操作符</h3>
+      <p class="sec-desc">操作符决定多个搜索条件之间的关系，以及词组的精确匹配。</p>
+      <table>
+        <thead><tr><th>操作符</th><th>名称</th><th>作用</th><th>示例</th></tr></thead>
+        <tbody>
+          <tr><td><span class="kbd">空格</span></td><td>与 (AND)</td><td>两个条件都要满足（默认逻辑）</td><td><code>图片 风景</code></td></tr>
+          <tr><td><span class="kbd">|</span></td><td>或 (OR)</td><td>满足任意一个条件即可</td><td><code>jpg|png</code></td></tr>
+          <tr><td><span class="kbd">!</span></td><td>非 (NOT)</td><td>排除包含该条件的项</td><td><code>!temp</code></td></tr>
+          <tr><td><span class="kbd">&lt; &gt;</span></td><td>分组</td><td>把一组条件括起来，改变运算优先级</td><td><code>&lt;jpg|png&gt; !草稿</code></td></tr>
+          <tr><td><span class="kbd">" "</span></td><td>词组</td><td>精确匹配引号内的连续词组</td><td><code>"annual report"</code></td></tr>
+        </tbody>
+      </table>
+      <div class="card">
+        <h4>组合示例</h4>
+        <p><code>&lt;报告|report&gt; &lt;2025|2026&gt;</code> —— 同时满足“报告或 report”且“2025 或 2026”。</p>
+        <p><code>video: !sample</code> —— 所有视频文件，但排除含“sample”的。</p>
+      </div>
+    </section>
+
+    <section id="wild">
+      <h3 class="sec">2. 通配符</h3>
+      <p class="sec-desc">通配符用来替代不确定的字符，常用于模糊匹配文件名。</p>
+      <table>
+        <thead><tr><th>通配符</th><th>含义</th><th>示例</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>*</code></td><td>匹配 0 个或多个字符</td><td><code>*.pdf</code></td><td>所有 PDF 文件</td></tr>
+          <tr><td><code>?</code></td><td>匹配恰好 1 个字符</td><td><code>file?.txt</code></td><td>file1.txt、fileA.txt 命中，file12.txt 不命中</td></tr>
+        </tbody>
+      </table>
+      <div class="tip">💡 常用组合：<code>report*2026*</code> 找以 report 开头、中间含 2026 的文件。<code>202?-??-??</code> 可匹配 2026-01-01 这类日期命名。</div>
+    </section>
+
+    <section id="macro">
+      <h3 class="sec">3. 宏</h3>
+      <p class="sec-desc">宏用于在搜索里输入特殊字符或快速筛选某一类文件，写在冒号前作为前缀。</p>
+      <table>
+        <thead><tr><th>宏</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td><code>quot:</code></td><td>双引号 (")</td></tr>
+          <tr><td><code>apos:</code></td><td>单引号 (')</td></tr>
+          <tr><td><code>amp:</code></td><td>与号 (&amp;)</td></tr>
+          <tr><td><code>lt:</code></td><td>小于 (&lt;)</td></tr>
+          <tr><td><code>gt:</code></td><td>大于 (&gt;)</td></tr>
+          <tr><td><code>#&lt;n&gt;:</code></td><td>十进制 Unicode 字符 &lt;n&gt;</td></tr>
+          <tr><td><code>#x&lt;n&gt;:</code></td><td>十六进制 Unicode 字符 &lt;n&gt;</td></tr>
+          <tr><td><code>audio:</code></td><td>只搜索音频文件</td></tr>
+          <tr><td><code>zip:</code></td><td>只搜索压缩文件</td></tr>
+          <tr><td><code>doc:</code></td><td>只搜索文档文件</td></tr>
+          <tr><td><code>exe:</code></td><td>只搜索可执行文件</td></tr>
+          <tr><td><code>pic:</code></td><td>只搜索图片文件</td></tr>
+          <tr><td><code>video:</code></td><td>只搜索视频文件</td></tr>
+        </tbody>
+      </table>
+      <div class="card">
+        <h4>示例</h4>
+        <p><code>video: 演唱会</code> → 所有视频文件中含“演唱会”的。</p>
+        <p><code>quot:报告</code> → 匹配文件名里带双引号的“报告”字样（实际文件名含 " 的情况）。</p>
+      </div>
+      <div class="tip">💡 宏本质和函数类似，但专为“类别”和“特殊字符”设计，比写 <code>ext:mp4;mkv;avi</code> 更省事。</div>
+    </section>
+
+    <section id="modifier">
+      <h3 class="sec">4. 修饰符</h3>
+      <p class="sec-desc">修饰符改变搜索的匹配方式（大小写、路径、通配符、全字匹配等）。写在搜索词前，多数成对出现（开关相反）。</p>
+      <table>
+        <thead><tr><th>修饰符</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td><code>case:</code> / <code>nocase:</code></td><td>区分 / 不区分大小写</td></tr>
+          <tr><td><code>ascii:</code> / <code>noascii:</code> / <code>utf8:</code></td><td>启用 / 禁用快速 ASCII 大小写对比</td></tr>
+          <tr><td><code>diacritics:</code> / <code>nodiacritics:</code></td><td>匹配 / 不匹配变音标记（如 é、ü）</td></tr>
+          <tr><td><code>file:</code> / <code>folder:</code></td><td>仅匹配文件 / 仅匹配文件夹</td></tr>
+          <tr><td><code>nofileonly:</code> / <code>nofolderonly:</code></td><td>仅不允许文件 / 仅不允许文件夹</td></tr>
+          <tr><td><code>path:</code> / <code>nopath:</code></td><td>匹配 / 不匹配路径（含目录名）</td></tr>
+          <tr><td><code>wfn:</code> / <code>wholefilename:</code> / <code>nowfn:</code> / <code>nowholefilename:</code></td><td>匹配 / 不匹配完整文件名</td></tr>
+          <tr><td><code>ww:</code> / <code>wholeword:</code> / <code>noww:</code> / <code>nowholeword:</code></td><td>仅全字匹配 / 仅禁用全字匹配</td></tr>
+          <tr><td><code>wildcards:</code> / <code>nowildcards:</code></td><td>启用 / 禁用通配符</td></tr>
+          <tr><td><code>regex:</code> / <code>noregex:</code></td><td>启用 / 禁用正则表达式</td></tr>
+        </tbody>
+      </table>
+      <div class="card">
+        <h4>示例</h4>
+        <p><code>case: Report</code> → 只匹配大小写完全为 Report 的（不含 report / REPORT）。</p>
+        <p><code>folder: 项目</code> → 只列出名为“项目”的文件夹。</p>
+        <p><code>ww: cat</code> → 只匹配完整的词 cat，不会命中 category。</p>
+      </div>
+    </section>
+
+    <section id="function">
+      <h3 class="sec">5. 函数大全 <span class="pill">支持筛选</span></h3>
+      <p class="sec-desc">函数是 Everything 最强大的部分，格式为 <code>函数名:值</code>。下面按用途分组，可在搜索框输入关键字过滤。</p>
+      <div class="filter-wrap"><input id="fnFilter" type="text" placeholder="🔍 输入函数名或用途筛选，例如：date、size、content、dupe…"></div>
+      <div id="fnList">
+
+        <h4 style="margin:18px 0 6px;color:var(--muted)">📁 文件属性与体积</h4>
+        <div class="card fn" data-k="attrib attributes 属性"><h4>attrib: / attributes:&lt;属性&gt;</h4><p>按文件属性筛选（见第 9 节属性常数）。<span class="ex">例：<code>attrib:H</code> 隐藏文件；<code>attrib:R</code> 只读文件。</span></p></div>
+        <div class="card fn" data-k="size 大小 字节"><h4>size:&lt;大小&gt;</h4><p>按文件体积（字节）筛选，可加 kb/mb/gb 单位，支持范围与比较。<span class="ex">例：<code>size:&gt;100mb</code> 大于 100MB。</span></p></div>
+        <div class="card fn" data-k="type 类型"><h4>type:&lt;类型&gt;</h4><p>按系统文件类型筛选。<span class="ex">例：<code>type:文件夹</code>、<code>type:图片</code>。</span></p></div>
+        <div class="card fn" data-k="ext 扩展名"><h4>ext:&lt;ext1;ext2;...&gt;</h4><p>按扩展名筛选，多个用分号分隔。<span class="ex">例：<code>ext:pdf;docx</code>。</span></p></div>
+        <div class="card fn" data-k="len 长度 文件名"><h4>len:&lt;长度&gt;</h4><p>按文件名（不含路径）字符长度筛选。</p></div>
+        <div class="card fn" data-k="frn 索引号"><h4>frn:&lt;frn&gt;</h4><p>按文件记录号（File Reference Number）筛选。</p></div>
+        <div class="card fn" data-k="fsi 盘符 索引"><h4>fsi:&lt;index&gt;</h4><p>按盘符索引筛选（0=C盘，1=D盘，依次类推）。</p></div>
+        <div class="card fn" data-k="runcount 打开次数"><h4>runcount:&lt;次数&gt;</h4><p>按文件被打开的次数筛选。</p></div>
+
+        <h4 style="margin:18px 0 6px;color:var(--muted)">🕒 日期与时间</h4>
+        <div class="card fn" data-k="dateaccessed da 访问时间"><h4>dateaccessed: / da:&lt;日期&gt;</h4><p>按访问时间筛选。</p></div>
+        <div class="card fn" data-k="datecreated dc 创建日期"><h4>datecreated: / dc:&lt;日期&gt;</h4><p>按创建日期筛选。</p></div>
+        <div class="card fn" data-k="datemodified dm 修改日期"><h4>datemodified: / dm:&lt;日期&gt;</h4><p>按修改日期筛选（最常用）。<span class="ex">例：<code>dm:2026-01-01..2026-01-31</code>。</span></p></div>
+        <div class="card fn" data-k="daterun dr 打开时间"><h4>daterun: / dr:&lt;日期&gt;</h4><p>按最近一次打开时间筛选。</p></div>
+        <div class="card fn" data-k="recentchange rc 最近修改"><h4>recentchange: / rc:&lt;日期&gt;</h4><p>按最近修改日期筛选。</p></div>
+
+        <h4 style="margin:18px 0 6px;color:var(--muted)">📝 文本内容搜索</h4>
+        <div class="card fn" data-k="content 文本 内容"><h4>content:&lt;text&gt;</h4><p>搜索文件文本内容（需开启内容索引）。</p></div>
+        <div class="card fn" data-k="ansicontent ANSI"><h4>ansicontent:&lt;text&gt;</h4><p>搜索 ANSI 编码文本内容。</p></div>
+        <div class="card fn" data-k="utf8content UTF-8"><h4>utf8content:&lt;text&gt;</h4><p>搜索 UTF-8 编码文本内容。</p></div>
+        <div class="card fn" data-k="utf16content UTF-16"><h4>utf16content:&lt;text&gt;</h4><p>搜索 UTF-16 编码文本内容。</p></div>
+        <div class="card fn" data-k="utf16becontent UTF-16BE"><h4>utf16becontent:&lt;text&gt;</h4><p>搜索 UTF-16 BE 编码文本内容。</p></div>
+
+        <h4 style="margin:18px 0 6px;color:var(--muted)">🎬 媒体元数据（图片 / 音视频）</h4>
+        <div class="card fn" data-k="album 专辑"><h4>album:&lt;text&gt;</h4><p>按音频专辑名筛选。</p></div>
+        <div class="card fn" data-k="artist 艺术家"><h4>artist:&lt;text&gt;</h4><p>按媒体艺术家筛选。</p></div>
+        <div class="card fn" data-k="genre 流派"><h4>genre:&lt;text&gt;</h4><p>按媒体流派筛选。</p></div>
+        <div class="card fn" data-k="title 标题"><h4>title:&lt;text&gt;</h4><p>按媒体标题筛选。</p></div>
+        <div class="card fn" data-k="comment 注释"><h4>comment:&lt;text&gt;</h4><p>按媒体注释筛选。</p></div>
+        <div class="card fn" data-k="track 音轨"><h4>track:&lt;number&gt;</h4><p>按音轨号筛选媒体文件。</p></div>
+        <div class="card fn" data-k="bitdepth 像素密度 位深"><h4>bitdepth:&lt;bitdepth&gt;</h4><p>按图片位深度（像素密度）筛选。</p></div>
+        <div class="card fn" data-k="dimensions 长宽 尺寸"><h4>dimensions:&lt;宽&gt;X&lt;高&gt;</h4><p>按图片尺寸（宽×高）筛选。<span class="ex">例：<code>dimensions:1920X1080</code>。</span></p></div>
+        <div class="card fn" data-k="width 宽度"><h4>width:&lt;width&gt;</h4><p>按图片像素宽度筛选。</p></div>
+        <div class="card fn" data-k="height 高度"><h4>height:&lt;height&gt;</h4><p>按图片像素高度筛选。</p></div>
+        <div class="card fn" data-k="orientation 方向 水平 竖直"><h4>orientation:&lt;type&gt;</h4><p>按图片方向筛选（水平 / 竖直）。</p></div>
+
+        <h4 style="margin:18px 0 6px;color:var(--muted)">📂 文件夹结构</h4>
+        <div class="card fn" data-k="child 子文件"><h4>child:&lt;filename&gt;</h4><p>查找包含指定文件名子文件的文件夹。</p></div>
+        <div class="card fn" data-k="childcount 子项数量"><h4>childcount:&lt;count&gt;</h4><p>查找含指定数量子项（文件+文件夹）的文件夹。</p></div>
+        <div class="card fn" data-k="childfilecount 子文件数量"><h4>childfilecount:&lt;count&gt;</h4><p>查找含指定数量文件的文件夹。</p></div>
+        <div class="card fn" data-k="childfoldercount 子文件夹数量"><h4>childfoldercount:&lt;n&gt;</h4><p>查找含指定数量子文件夹的文件夹。</p></div>
+        <div class="card fn" data-k="parent infolder 父目录"><h4>parent: / infolder:&lt;path&gt;</h4><p>在指定路径下搜索（不含子文件夹）。</p></div>
+        <div class="card fn" data-k="parents 父级层数"><h4>parents:&lt;count&gt;</h4><p>按父文件夹的层数筛选。</p></div>
+        <div class="card fn" data-k="root 根 无父"><h4>root:</h4><p>查找没有父文件夹的项（各盘根目录下的项）。</p></div>
+        <div class="card fn" data-k="empty 空文件夹"><h4>empty:</h4><p>查找空文件夹。</p></div>
+        <div class="card fn" data-k="shell 已知文件夹"><h4>shell:&lt;name&gt;</h4><p>按已知 Shell 文件夹名（含其子目录与文件）搜索。</p></div>
+
+        <h4 style="margin:18px 0 6px;color:var(--muted)">🔁 重复文件检测</h4>
+        <div class="card fn" data-k="dupe 重复 文件名"><h4>dupe:</h4><p>查找文件名重复的项。</p></div>
+        <div class="card fn" data-k="namepartdupe 同名部分"><h4>namepartdupe:</h4><p>查找名称部分（不含扩展名）重复的项。</p></div>
+        <div class="card fn" data-k="sizedupe 大小重复"><h4>sizedupe:</h4><p>查找文件大小重复的项。</p></div>
+        <div class="card fn" data-k="attribdupe 属性重复"><h4>attribdupe:</h4><p>查找属性相同（且重复）的项。</p></div>
+        <div class="card fn" data-k="dadupe 访问时间重复"><h4>dadupe:</h4><p>查找访问时间相同的项。</p></div>
+        <div class="card fn" data-k="dcdupe 创建时间重复"><h4>dcdupe:</h4><p>查找创建时间相同的项。</p></div>
+        <div class="card fn" data-k="dmdupe 修改时间重复"><h4>dmdupe:</h4><p>查找修改时间相同的项。</p></div>
+
+        <h4 style="margin:18px 0 6px;color:var(--muted)">🔤 文件名匹配</h4>
+        <div class="card fn" data-k="startwith 开头"><h4>startwith:&lt;text&gt;</h4><p>查找以指定文本开头的文件（含扩展名）。</p></div>
+        <div class="card fn" data-k="endwith 结尾"><h4>endwith:&lt;text&gt;</h4><p>查找以指定文本结尾的文件（含扩展名）。</p></div>
+        <div class="card fn" data-k="filelist 文件列表"><h4>filelist:&lt;fn1|fn2|...&gt;</h4><p>按文件名列表（竖线分隔）搜索文件。</p></div>
+        <div class="card fn" data-k="filelistfilename 列表文件"><h4>filelistfilename:&lt;name&gt;</h4><p>按一个“文件名列表文件”中的内容搜索。</p></div>
+
+        <h4 style="margin:18px 0 6px;color:var(--muted)">⚙️ 其他</h4>
+        <div class="card fn" data-k="count 最大结果 数量"><h4>count:&lt;max&gt;</h4><p>限制搜索结果的最大条数。</p></div>
+
+      </div>
+    </section>
+
+    <section id="fnsyntax">
+      <h3 class="sec">6. 函数语法</h3>
+      <p class="sec-desc">函数在 <code>函数名:</code> 后面可接不同形式的比较/范围，用于更精确的条件。</p>
+      <table>
+        <thead><tr><th>写法</th><th>含义</th><th>示例</th></tr></thead>
+        <tbody>
+          <tr><td><code>function:value</code></td><td>等于某值</td><td><code>size:1024</code></td></tr>
+          <tr><td><code>function:=value</code></td><td>等于某值（显式）</td><td><code>dm:=2026-01-01</code></td></tr>
+          <tr><td><code>function:&lt;value</code></td><td>小于某值</td><td><code>size:&lt;100kb</code></td></tr>
+          <tr><td><code>function:&lt;=value</code></td><td>小于等于某值</td><td><code>size:&lt;=100kb</code></td></tr>
+          <tr><td><code>function:&gt;value</code></td><td>大于某值</td><td><code>size:&gt;1mb</code></td></tr>
+          <tr><td><code>function:&gt;=value</code></td><td>大于等于某值</td><td><code>dm:&gt;=2026-01-01</code></td></tr>
+          <tr><td><code>function:start..end</code></td><td>在范围内（连续两点）</td><td><code>size:100kb..1mb</code></td></tr>
+          <tr><td><code>function:start-end</code></td><td>在范围内（连字符）</td><td><code>dm:2026-01-01-2026-01-31</code></td></tr>
+        </tbody>
+      </table>
+      <div class="tip">💡 范围写法特别适合“某月修改的文件”“体积在某区间的文件”这类需求。</div>
+    </section>
+
+    <section id="size">
+      <h3 class="sec">7. 大小语法与常数</h3>
+      <p class="sec-desc">size 函数支持单位后缀，以及一组语义化常数。</p>
+      <h4 style="color:var(--muted)">单位</h4>
+      <p><code>size[kb|mb|gb]</code> —— 不写单位默认按字节。</p>
+      <h4 style="color:var(--muted)">大小常数</h4>
+      <table>
+        <thead><tr><th>常数</th><th>范围</th></tr></thead>
+        <tbody>
+          <tr><td><code>empty</code></td><td>0 字节</td></tr>
+          <tr><td><code>tiny</code></td><td>0 KB &lt; 大小 ≤ 10 KB</td></tr>
+          <tr><td><code>small</code></td><td>10 KB &lt; 大小 ≤ 100 KB</td></tr>
+          <tr><td><code>medium</code></td><td>100 KB &lt; 大小 ≤ 1 MB</td></tr>
+          <tr><td><code>large</code></td><td>1 MB &lt; 大小 ≤ 16 MB</td></tr>
+          <tr><td><code>huge</code></td><td>16 MB &lt; 大小 ≤ 128 MB</td></tr>
+          <tr><td><code>gigantic</code></td><td>大小 &gt; 128 MB</td></tr>
+          <tr><td><code>unknown</code></td><td>大小未知</td></tr>
+        </tbody>
+      </table>
+      <div class="card"><h4>示例</h4><p><code>size:large</code> → 1~16MB 的文件；<code>size:gigantic</code> → 大于 128MB 的“大块头”。</p></div>
+    </section>
+
+    <section id="date">
+      <h3 class="sec">8. 日期语法与常数</h3>
+      <p class="sec-desc">日期函数（da/dc/dm/dr 等）支持多种书写格式。</p>
+      <h4 style="color:var(--muted)">日期语法（按本地设置识别顺序）</h4>
+      <table>
+        <thead><tr><th>格式</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>year</code></td><td>仅年份，如 <code>2026</code></td></tr>
+          <tr><td><code>month/year</code> 或 <code>year/month</code></td><td>年/月（取决于本地设置）</td></tr>
+          <tr><td><code>day/month/year</code> 等</td><td>完整日期，顺序依本地设置</td></tr>
+          <tr><td><code>YYYY[-MM[-DD[Thh[:mm[:ss[.sss]]]]]]</code></td><td>ISO 风格，最推荐、最不易歧义</td></tr>
+          <tr><td><code>YYYYMM[DD[Thh[mm[ss[.sss]]]]]</code></td><td>紧凑数字格式</td></tr>
+        </tbody>
+      </table>
+      <h4 style="color:var(--muted)">日期常数</h4>
+      <table>
+        <thead><tr><th>类别</th><th>常数</th></tr></thead>
+        <tbody>
+          <tr><td>相对日</td><td><code>today</code> 今天 / <code>yesterday</code> 昨天 / <code>tomorrow</code> 明天</td></tr>
+          <tr><td>相对周期</td><td><code>last|past|prev|current|this|coming|next</code> + <code>year|month|week</code><br>例：<code>last month</code>、<code>next week</code></td></tr>
+          <tr><td>相对跨度</td><td><code>last|past|prev|coming|next</code> + <code>&lt;x&gt;</code> + <code>years|months|weeks|days|hours|minutes|mins|seconds|secs</code><br>例：<code>past 7 days</code></td></tr>
+          <tr><td>月份名</td><td><code>january</code>…<code>december</code> / 缩写 <code>jan</code>…<code>dec</code></td></tr>
+          <tr><td>星期名</td><td><code>sunday</code>…<code>saturday</code> / 缩写 <code>sun</code>…<code>sat</code></td></tr>
+          <tr><td>未知</td><td><code>unknown</code></td></tr>
+        </tbody>
+      </table>
+      <div class="card"><h4>示例</h4><p><code>dm:today</code> 今天修改的；<code>dc:&gt;=2026-01-01</code> 2026 年起创建的；<code>da:past 30 days</code> 近 30 天访问过的。</p></div>
+    </section>
+
+    <section id="attr">
+      <h3 class="sec">9. 属性常数</h3>
+      <p class="sec-desc">用于 <code>attrib:</code> / <code>attributes:</code> 函数，可组合多个字母。</p>
+      <table>
+        <thead><tr><th>字母</th><th>含义</th><th>字母</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td><code>A</code></td><td>存档</td><td><code>N</code></td><td>一般</td></tr>
+          <tr><td><code>C</code></td><td>压缩</td><td><code>O</code></td><td>离线</td></tr>
+          <tr><td><code>D</code></td><td>目录</td><td><code>P</code></td><td>稀疏文件</td></tr>
+          <tr><td><code>E</code></td><td>加密</td><td><code>R</code></td><td>只读</td></tr>
+          <tr><td><code>H</code></td><td>隐藏</td><td><code>S</code></td><td>系统</td></tr>
+          <tr><td><code>I</code></td><td>未索引的内容</td><td><code>T</code></td><td>临时</td></tr>
+          <tr><td><code>L</code></td><td>重解析点</td><td><code>V</code></td><td>设备</td></tr>
+        </tbody>
+      </table>
+      <div class="card"><h4>示例</h4><p><code>attrib:HD</code> → 隐藏的目录；<code>attrib:-H</code> 写法视版本而定，建议配合文档确认取反语法。</p></div>
+    </section>
+
+    <section id="examples">
+      <h3 class="sec">10. 实战示例</h3>
+      <p class="sec-desc">把上面的语法组合起来，解决实际搜索需求。</p>
+
+      <div class="card"><h4>① 找出所有大体积视频，排除样片</h4><p><code>video: size:&gt;500mb !sample</code></p></div>
+      <div class="card"><h4>② 本月修改过的 Word/PDF 文档</h4><p><code>doc: dm:this month ext:pdf;docx</code></p></div>
+      <div class="card"><h4>③ 去年创建、名称含“合同”的任意文件</h4><p><code>dc:last year "合同"</code></p></div>
+      <div class="card"><h4>④ 找出重复文件（同名）</h4><p><code>dupe:</code></p></div>
+      <div class="card"><h4>⑤ 某文件夹下一层级的所有图片</h4><p><code>pic: infolder:"D:\照片"</code></p></div>
+      <div class="card"><h4>⑥ 文件名以“2026”开头、以“.log”结尾</h4><p><code>startwith:2026 endwith:.log</code></p></div>
+      <div class="card"><h4>⑦ 隐藏的只读系统文件</h4><p><code>attrib:HSR</code></p></div>
+      <div class="card"><h4>⑧ 横向（宽>高）的高清壁纸</h4><p><code>pic: width:&gt;=1920 orientation:horizontal</code></p></div>
+      <div class="card"><h4>⑨ 文本内容里含有“机密”的文档</h4><p><code>content:机密 doc:</code></p></div>
+      <div class="card"><h4>⑩ 体积在 100KB~1MB 之间的文件</h4><p><code>size:100kb..1mb</code></p></div>
+    </section>
+
+    <section id="cheatsheet">
+      <h3 class="sec">11. 速查表</h3>
+      <table>
+        <thead><tr><th>目标</th><th>写法</th></tr></thead>
+        <tbody>
+          <tr><td>同时包含 A 和 B</td><td><code>A B</code></td></tr>
+          <tr><td>包含 A 或 B</td><td><code>A|B</code></td></tr>
+          <tr><td>包含 A 但不含 B</td><td><code>A !B</code></td></tr>
+          <tr><td>精确词组</td><td><code>"词组"</code></td></tr>
+          <tr><td>任意多个字符</td><td><code>*</code></td></tr>
+          <tr><td>单个字符</td><td><code>?</code></td></tr>
+          <tr><td>仅文件 / 仅文件夹</td><td><code>file:</code> / <code>folder:</code></td></tr>
+          <tr><td>分类文件</td><td><code>audio: zip: doc: exe: pic: video:</code></td></tr>
+          <tr><td>按扩展名</td><td><code>ext:pdf;docx</code></td></tr>
+          <tr><td>按大小/日期</td><td><code>size:&gt;1mb</code> / <code>dm:today</code></td></tr>
+          <tr><td>全文搜索</td><td><code>content:关键词</code></td></tr>
+          <tr><td>找重复</td><td><code>dupe:</code> / <code>sizedupe:</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      Everything 操作手册 · 基于所提供的语法清单整理 · 建议配合本地 Everything 版本实践验证。<br>
+      提示：Everything 1.4 与 1.5a 的函数集略有差异，部分函数在新版更完整。
+    </footer>
+  </main>
+</div>
+
+<script>
+  // 函数列表实时筛选
+  var input = document.getElementById('fnFilter');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.fn'));
+  input.addEventListener('input', function(){
+    var q = input.value.trim().toLowerCase();
+    cards.forEach(function(c){
+      var hay = (c.getAttribute('data-k') + ' ' + c.textContent).toLowerCase();
+      c.style.display = (!q || hay.indexOf(q) !== -1) ? '' : 'none';
+    });
+  });
+</script>
+</body>
+</html>

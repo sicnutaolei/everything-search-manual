@@ -1,0 +1,14 @@
+services:
+  everything-manual:
+    build: .
+    image: everything-search-manual:latest
+    container_name: everything-manual
+    ports:
+      - "8080:80"          # 宿主端口:容器端口，按需修改左侧（如 80:80）
+    restart: unless-stopped  # NAS 重启后自动拉起
+    # 如需限制资源，可取消下方注释
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: "0.50"
+    #       memory: 64M
